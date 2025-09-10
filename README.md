@@ -7,80 +7,65 @@ This setup provides a **Highly Available SonarQube environment** using:
 
 ---
 
-## ⚙️ Setup Overview
+## Setup Overview
 - **Postgres** runs as the database backend.
 - **SonarQube nodes** (`sonarqube1`, `sonarqube2`) connect to the same DB.
 - **Nginx** load balances traffic between the two SonarQube nodes on port `9000`.
 
 Access SonarQube via:
 ```
-http://<Public-IP>:9000
+http://43.205.94.198:9000
 ```
 (Default login: `admin / admin`)
 
 ---
 
-## 🔎 Verification Steps
+## Verification Steps
 
 ### 1. Check Running Containers
 ```bash
 docker ps
 ```
-Expected output:
+ Output:
 - `nginx` running on port `9000`
 - `sonarqube1` and `sonarqube2` running internally
 - `postgres` running on port `5432`
 
+<img width="1860" height="147" alt="Screenshot 2025-09-09 230406" src="https://github.com/user-attachments/assets/95240d2a-2588-4019-8c57-7153c9492f88" />
+
+<img width="1319" height="133" alt="Screenshot 2025-09-09 230558" src="https://github.com/user-attachments/assets/237cf9a1-e85e-4cfb-9a17-67674ade30f0" />
+
 ### 2. Verify SonarQube Web Access
 Open in browser:
 ```
-http://<Public-IP>:9000
+http://43.205.94.198:9000
 ```
-- You should see the SonarQube login page.
-- Default credentials: `admin / admin`
+- We can see the SonarQube login page.
+  <img width="1919" height="466" alt="Screenshot 2025-09-09 230420" src="https://github.com/user-attachments/assets/01bafcfc-a500-4071-ab38-b6a1eae91b2b" />
 
-### 3. Verify Load Balancer (Nginx)
-Check Nginx logs:
-```bash
-docker logs -f nginx
-```
-Refresh the browser multiple times.  
-You should see requests being forwarded alternately to **sonarqube1** and **sonarqube2**.
 
 ### 4. Failover Test
 Stop one SonarQube instance:
 ```bash
-docker stop sonarqube1
+docker stop sonarqube2
 ```
-Now reload:
-```
-http://<Public-IP>:9000
-```
-✅ SonarQube should still work (served by `sonarqube2`).
+<img width="1833" height="181" alt="Screenshot 2025-09-09 231149" src="https://github.com/user-attachments/assets/eabe8370-2d29-42e3-8619-fddc0e5bcbd3" />
+
+Now reload Sonarqube test page:
+
+<img width="1863" height="477" alt="Screenshot 2025-09-09 231012" src="https://github.com/user-attachments/assets/6402279a-6ac7-47d6-9dc3-8559a4c7f415" />
+
+SonarQube still work (served by `sonarqube1`).
 
 Restart the node:
 ```bash
-docker start sonarqube1
+docker start sonarqube2
 ```
 
-### 5. Check Database Health
-Ensure PostgreSQL is healthy and connected:
-```bash
-docker logs postgres | tail -n 20
-```
-Look for `database system is ready to accept connections`.
-
----
-
-## ✅ High Availability Confirmed!
+## High Availability Confirmed!
 - Nginx successfully balances traffic.
 - SonarQube stays available if one node goes down.
 - PostgreSQL remains the single source of truth.
 
 ---
 
-## 🧹 Cleanup (Optional)
-To remove all containers:
-```bash
-docker-compose down -v
-```
